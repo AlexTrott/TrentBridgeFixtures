@@ -5,18 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cricket at Trent Bridge — 2026 Fixtures &amp; Tickets</title>
   <meta name="description" content="Every cricket match on at Trent Bridge, Nottingham for the rest of 2026 — Nottinghamshire, The Blaze, Trent Rockets and more, with links to buy tickets." />
+  <meta name="theme-color" content="#0b3d2a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,600;1,9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="preconnect" href="https://tickets.trentbridge.co.uk" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏏</text></svg>" />
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    (function () {
+      var t = localStorage.getItem("tb-theme");
+      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+    })();
+  </script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <p class="eyebrow">Nottingham · NG2 6AG</p>
-      <h1>Cricket at <span class="accent">Trent Bridge</span></h1>
-      <p class="tagline">Every match on at the ground for the rest of 2026 — whatever the league or format — with links to buy tickets.</p>
+
+  <div class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="#top" aria-label="Cricket at Trent Bridge — back to top">
+        <span class="brand__mark" aria-hidden="true">
+          <!-- Cricket-ball seam mark -->
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <circle cx="16" cy="16" r="14.5" stroke="currentColor" stroke-width="2"/>
+            <path d="M8.5 4.5c4 7 4 16 0 23M23.5 4.5c-4 7-4 16 0 23" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand__text">Trent&nbsp;Bridge <em>/ Fixtures</em></span>
+      </a>
+      <div class="topbar__right">
+        <a class="topbar__link" href="https://tickets.trentbridge.co.uk/" target="_blank" rel="noopener noreferrer">Ticket office ↗</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.4"/>
+            <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 14.5A8.6 8.6 0 0 1 9.5 3.5a8.6 8.6 0 1 0 11 11Z"/>
+          </svg>
+        </button>
+      </div>
     </div>
+  </div>
+
+  <header class="hero" id="top">
+    <div class="hero__seam" aria-hidden="true">
+      <svg viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice">
+        <g fill="none" stroke="currentColor">
+          <circle cx="450" cy="450" r="430" stroke-width="1.5"/>
+          <circle cx="450" cy="450" r="340" stroke-width="1"/>
+          <path d="M240 40c110 190 110 630 0 820" stroke-width="2" stroke-dasharray="1 14" stroke-linecap="round"/>
+          <path d="M660 40c-110 190-110 630 0 820" stroke-width="2" stroke-dasharray="1 14" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div class="wrap hero__inner">
+      <p class="hero__eyebrow"><span class="rule" aria-hidden="true"></span>Nottinghamshire County Cricket Club · Est. 1841</p>
+      <h1 class="hero__title">Cricket at<br /><em>Trent Bridge</em></h1>
+      <p class="hero__tag">Every match at the home of Nottinghamshire cricket for the rest of 2026 — Championship, Blast, One-Day Cup, The Hundred and the women's game — with tickets one tap away.</p>
+      <dl class="hero__stats" id="hero-stats">
+        <div class="stat"><dt>Fixtures to come</dt><dd id="stat-matches">–</dd></div>
+        <div class="stat"><dt>Days of cricket</dt><dd id="stat-days">–</dd></div>
+        <div class="stat"><dt>Competitions</dt><dd id="stat-comps">–</dd></div>
+      </dl>
+    </div>
+    <div class="hero__hem" aria-hidden="true"></div>
   </header>
+
+  <section class="next-up wrap" aria-label="Next match">
+    <div id="next-up-card"></div>
+  </section>
 
   <nav class="controls" aria-label="Filter fixtures">
     <div class="wrap controls__inner">
@@ -27,35 +86,43 @@
         <button class="filter-btn" data-filter="odc" aria-pressed="false">One-Day Cup</button>
         <button class="filter-btn" data-filter="blast" aria-pressed="false">Blast</button>
         <button class="filter-btn" data-filter="womens" aria-pressed="false">Women's</button>
-        <button class="filter-btn" data-filter="international" aria-pressed="false">Internationals</button>
       </div>
       <label class="past-toggle">
         <input type="checkbox" id="show-past" />
-        <span>Show past matches</span>
+        <span class="past-toggle__track" aria-hidden="true"></span>
+        <span>Past matches</span>
       </label>
     </div>
   </nav>
 
   <main class="wrap">
     <div id="fixtures" class="fixtures-list"></div>
-    <p id="empty" class="empty" hidden>No matches in this category. Try “All cricket”, or tick “Show past matches”.</p>
+    <p id="empty" class="empty" hidden>
+      <span class="empty__ball" aria-hidden="true">🏏</span>
+      Nothing in this category — try “All cricket”, or switch on “Past matches”.
+    </p>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>
-        Fixtures last checked <strong id="last-updated">—</strong>.
-        Compiled from public sources — dates, times and ticket links can change,
-        so always confirm on the official site before travelling or buying.
-      </p>
-      <p class="links">
-        <a href="https://www.trentbridge.co.uk/cricket/first-xi-fixtures.html" target="_blank" rel="noopener noreferrer">Official Trent Bridge fixtures</a>
-        <span aria-hidden="true">·</span>
-        <a href="https://tickets.trentbridge.co.uk/" target="_blank" rel="noopener noreferrer">Trent Bridge tickets</a>
-        <span aria-hidden="true">·</span>
-        <a href="https://www.thehundred.com/tickets" target="_blank" rel="noopener noreferrer">The Hundred tickets</a>
-      </p>
-      <p class="fineprint">An unofficial fan-made guide. Not affiliated with Nottinghamshire CCC, The Hundred or the ECB.</p>
+      <div class="footer-grid">
+        <div>
+          <p class="footer-crest" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="34" height="34" fill="none">
+              <circle cx="16" cy="16" r="14.5" stroke="currentColor" stroke-width="2"/>
+              <path d="M8.5 4.5c4 7 4 16 0 23M23.5 4.5c-4 7-4 16 0 23" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </p>
+          <p class="footer-lede">Cricket at Trent Bridge, Bridgford Road, West&nbsp;Bridgford, Nottingham NG2&nbsp;6AG.</p>
+          <p class="fineprint">An unofficial, fan-made guide. Not affiliated with Nottinghamshire CCC, The Hundred or the ECB. Fixtures last checked <strong id="last-updated">—</strong>; dates, times and ticket links can change, so always confirm on the official site before travelling or buying.</p>
+        </div>
+        <div class="footer-links">
+          <h2>Official links</h2>
+          <a href="https://www.trentbridge.co.uk/cricket/first-xi-fixtures.html" target="_blank" rel="noopener noreferrer">Trent Bridge fixtures ↗</a>
+          <a href="https://tickets.trentbridge.co.uk/" target="_blank" rel="noopener noreferrer">Trent Bridge tickets ↗</a>
+          <a href="https://www.thehundred.com/tickets" target="_blank" rel="noopener noreferrer">The Hundred tickets ↗</a>
+        </div>
+      </div>
     </div>
   </footer>
 

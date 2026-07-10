@@ -2,7 +2,9 @@
 
 A tiny static website that answers one question: **what cricket is on at Trent Bridge for the rest of 2026?**
 
-It lists every match at the ground — Nottinghamshire men (County Championship, Metro Bank One-Day Cup, Vitality Blast), The Blaze (women), Trent Rockets (The Hundred), England internationals and any finals hosted there — with a link to buy tickets for each. Past matches are hidden by default; filter by competition or tap “Show past matches”.
+It lists every match at the ground — Nottinghamshire men (County Championship, Metro Bank One-Day Cup, Vitality Blast), The Blaze (women), Trent Rockets (The Hundred), England internationals and any finals hosted there — with a link to buy tickets for each. Past matches are hidden by default; filter by competition or flick the “Past matches” switch.
+
+The design leans into Nottinghamshire's green and gold: a deep-green hero with at-a-glance season stats, a featured **“Next up”** card with a live countdown to the first ball, month-by-month fixture cards, and light/dark themes (it follows your OS, with a manual toggle in the top bar).
 
 No build step, no dependencies — just HTML, CSS and a bit of JavaScript, so it deploys straight to GitHub Pages.
 
@@ -12,7 +14,7 @@ No build step, no dependencies — just HTML, CSS and a bit of JavaScript, so it
 |------|------------|
 | `index.html` | Page shell — header, filter bar, footer |
 | `styles.css` | Nottinghamshire green & gold theme (light + dark) |
-| `fixtures.js` | **The fixture list** plus the code that renders it |
+| `fixtures.js` | **The fixture list** plus the code that renders it (cards, stats, countdown, theme toggle) |
 | `.nojekyll` | Tells GitHub Pages to serve the files as-is |
 
 ## Updating the fixtures
