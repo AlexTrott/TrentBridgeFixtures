@@ -25,7 +25,7 @@
 // When the fixtures were last checked/edited. Update this when you edit the list.
 const LAST_UPDATED = "2026-07-10";
 
-// Competition metadata: label, short badge, colour class and default ticket portal.
+// Competition metadata: label, short badge and default ticket portal.
 const COMPETITIONS = {
   international: {
     label: "England International",
@@ -136,12 +136,23 @@ const FIXTURES = [
 
 const MONTHS = ["January","February","March","April","May","June",
   "July","August","September","October","November","December"];
+const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun",
+  "Jul","Aug","Sep","Oct","Nov","Dec"];
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DAYS_LONG = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 
 // Parse a "YYYY-MM-DD" string into a local Date (avoids timezone drift).
 function parseDate(s) {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(y, m - 1, d);
+}
+
+// Local Date for a fixture's first ball: start date + time (11:00 if unknown).
+function startDateTime(fx) {
+  const d = parseDate(fx.start);
+  const [h, min] = (fx.time || "11:00").split(":").map(Number);
+  d.setHours(h, min, 0, 0);
+  return d;
 }
 
 function todayMidnight() {
@@ -155,16 +166,24 @@ function ordinal(n) {
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
-// Human date range, e.g. "Fri 10 July" or "Wed 2 – Sat 5 September".
+// "14:30" -> "2.30pm", "11:00" -> "11am"
+function formatTime(t) {
+  if (!t) return "";
+  let [h, m] = t.split(":").map(Number);
+  const suffix = h >= 12 ? "pm" : "am";
+  h = h % 12 || 12;
+  return m ? `${h}.${String(m).padStart(2, "0")}${suffix}` : `${h}${suffix}`;
+}
+
+// Human date range for prose, e.g. "Friday 10th July" or "Wed 2nd – Sat 5th September".
 function formatDateRange(fx) {
   const start = parseDate(fx.start);
   const end = parseDate(fx.end);
-  const startStr = `${DAYS[start.getDay()]} ${ordinal(start.getDate())}`;
   if (fx.start === fx.end) {
-    return `${startStr} ${MONTHS[start.getMonth()]}`;
+    return `${DAYS_LONG[start.getDay()]} ${ordinal(start.getDate())} ${MONTHS[start.getMonth()]}`;
   }
+  const startStr = `${DAYS[start.getDay()]} ${ordinal(start.getDate())}`;
   const endStr = `${DAYS[end.getDay()]} ${ordinal(end.getDate())} ${MONTHS[end.getMonth()]}`;
-  // If same month, only name the month once.
   if (start.getMonth() === end.getMonth()) {
     return `${startStr} – ${endStr}`;
   }
@@ -187,38 +206,158 @@ function matchesFilter(fx, filter) {
   return fx.comp === filter;
 }
 
-// Build one fixture card element.
-function buildCard(fx) {
+function ticketUrlFor(fx) {
   const comp = COMPETITIONS[fx.comp] || {};
-  const card = document.createElement("article");
-  card.className = "fixture" + (isPast(fx) ? " is-past" : "");
+  return fx.ticket || comp.portal || "https://tickets.trentbridge.co.uk/";
+}
 
+// "Team A v Team B" with a styled separator, or just the name for TBC finals.
+function teamsMarkup(fx) {
+  return fx.away
+    ? `${fx.home} <span class="vs">v</span> ${fx.away}`
+    : fx.home;
+}
+
+function badgesMarkup(fx) {
+  const comp = COMPETITIONS[fx.comp] || {};
   const gLabel = genderLabel(fx.gender);
-  const teams = fx.away ? `${fx.home} v ${fx.away}` : fx.home;
-  const ticketUrl = fx.ticket || comp.portal || "https://tickets.trentbridge.co.uk/";
+  return `
+    <span class="badge">${comp.badge || comp.label || ""}</span>
+    ${gLabel ? `<span class="badge badge--gender">${gLabel}</span>` : ""}
+    ${fx.format ? `<span class="badge badge--format">${fx.format}</span>` : ""}
+  `;
+}
+
+/* ── Hero stats ── */
+function renderStats() {
+  const upcoming = FIXTURES.filter((fx) => !isPast(fx));
+  const dayCount = upcoming.reduce((sum, fx) => {
+    const days = (parseDate(fx.end) - parseDate(fx.start)) / 86400000 + 1;
+    return sum + days;
+  }, 0);
+  const comps = new Set(upcoming.map((fx) => fx.comp));
+  document.getElementById("stat-matches").textContent = upcoming.length;
+  document.getElementById("stat-days").textContent = dayCount;
+  document.getElementById("stat-comps").textContent = comps.size;
+}
+
+/* ── "Next up" featured card with live countdown ── */
+let countdownTimer = null;
+
+function renderNextUp() {
+  const host = document.getElementById("next-up-card");
+  if (!host) return;
+  const upcoming = FIXTURES
+    .filter((fx) => !isPast(fx))
+    .sort((a, b) => startDateTime(a) - startDateTime(b));
+  if (upcoming.length === 0) {
+    host.innerHTML = "";
+    return;
+  }
+
+  // Prefer the next fixture that hasn't started; fall back to one in progress.
+  const now = new Date();
+  const next = upcoming.find((fx) => startDateTime(fx) > now) || upcoming[0];
+  const inProgress = startDateTime(next) <= now;
+
+  host.innerHTML = `
+    <article class="next-card">
+      <div class="next-card__main">
+        <p class="next-card__label">${inProgress ? "Matchday — happening now" : "Next up at Trent Bridge"}</p>
+        <h2 class="next-card__teams">${teamsMarkup(next)}</h2>
+        <p class="next-card__meta">
+          <strong>${formatDateRange(next)}</strong>${next.time ? `, first ball ${formatTime(next.time)}` : ""}${next.note ? ` — ${next.note}` : ""}
+        </p>
+        <div class="next-card__badges">${badgesMarkup(next)}</div>
+      </div>
+      <div class="next-card__side">
+        <div id="countdown-slot"></div>
+        <a class="ticket-btn ticket-btn--gold" href="${ticketUrlFor(next)}" target="_blank" rel="noopener noreferrer">
+          Buy tickets <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </article>
+  `;
+
+  const slot = document.getElementById("countdown-slot");
+  if (countdownTimer) clearInterval(countdownTimer);
+
+  const target = startDateTime(next);
+  function tick() {
+    const diff = target - new Date();
+    if (diff <= 0) {
+      slot.innerHTML = `<p class="matchday-flash">It's matchday!</p>`;
+      clearInterval(countdownTimer);
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor(diff / 3600000) % 24;
+    const m = Math.floor(diff / 60000) % 60;
+    const s = Math.floor(diff / 1000) % 60;
+    const cell = (num, unit) => `
+      <span class="countdown__cell">
+        <span class="countdown__num">${String(num).padStart(2, "0")}</span>
+        <span class="countdown__unit">${unit}</span>
+      </span>`;
+    slot.innerHTML = `
+      <div class="countdown" role="timer" aria-label="Countdown to first ball">
+        ${cell(d, "days")}<span class="countdown__sep">:</span>
+        ${cell(h, "hrs")}<span class="countdown__sep">:</span>
+        ${cell(m, "min")}<span class="countdown__sep">:</span>
+        ${cell(s, "sec")}
+      </div>`;
+  }
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+
+/* ── Fixture cards ── */
+function buildCard(fx) {
+  const card = document.createElement("article");
+  card.className = "fixture will-reveal" + (isPast(fx) ? " is-past" : "");
+
+  const start = parseDate(fx.start);
+  const end = parseDate(fx.end);
+  const multiDay = fx.start !== fx.end;
+  const dayNum = multiDay
+    ? `${start.getDate()}<span class="range-sep">–</span>${end.getDate()}`
+    : `${start.getDate()}`;
+  const dow = multiDay
+    ? `${DAYS[start.getDay()]} – ${DAYS[end.getDay()]}`
+    : DAYS_LONG[start.getDay()];
 
   card.innerHTML = `
     <div class="fixture__date">
-      <span class="fixture__daterange">${formatDateRange(fx)}</span>
-      ${fx.time ? `<span class="fixture__time">${fx.time}</span>` : ""}
+      <span class="fixture__dow">${dow}</span>
+      <span class="fixture__daynum">${dayNum}</span>
+      <span class="fixture__month">${MONTHS_SHORT[start.getMonth()]} ${start.getFullYear()}</span>
+      ${fx.time ? `<span class="fixture__time">First ball ${formatTime(fx.time)}</span>` : ""}
     </div>
     <div class="fixture__body">
-      <div class="fixture__badges">
-        <span class="badge badge--${fx.comp}">${comp.badge || comp.label || ""}</span>
-        ${gLabel ? `<span class="badge badge--gender">${gLabel}</span>` : ""}
-        ${fx.format ? `<span class="badge badge--format">${fx.format}</span>` : ""}
-      </div>
-      <h3 class="fixture__teams">${teams}</h3>
+      <div class="fixture__badges">${badgesMarkup(fx)}</div>
+      <h3 class="fixture__teams">${teamsMarkup(fx)}</h3>
       ${fx.note ? `<p class="fixture__note">${fx.note}</p>` : ""}
     </div>
     <div class="fixture__action">
-      <a class="ticket-btn" href="${ticketUrl}" target="_blank" rel="noopener noreferrer">
-        Buy tickets <span aria-hidden="true">→</span>
+      <a class="ticket-btn" href="${ticketUrlFor(fx)}" target="_blank" rel="noopener noreferrer">
+        Buy tickets <span class="arrow" aria-hidden="true">→</span>
       </a>
     </div>
   `;
   return card;
 }
+
+// Fade cards in as they scroll into view.
+const revealObserver = ("IntersectionObserver" in window)
+  ? new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in-view");
+          revealObserver.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -6% 0px" })
+  : null;
 
 // Render the fixtures list for the current filter + past toggle.
 function render() {
@@ -250,11 +389,27 @@ function render() {
       h.textContent = group;
       list.appendChild(h);
     }
-    list.appendChild(buildCard(fx));
+    const card = buildCard(fx);
+    list.appendChild(card);
+    if (revealObserver) revealObserver.observe(card);
+    else card.classList.add("in-view");
   });
 }
 
 let currentFilter = "all";
+
+/* ── Theme toggle ── */
+function initTheme() {
+  const btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const current = document.documentElement.dataset.theme || (prefersDark ? "dark" : "light");
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("tb-theme", next);
+  });
+}
 
 // Wire up filters, the past-matches toggle and the "last updated" stamp.
 function init() {
@@ -278,6 +433,10 @@ function init() {
   });
 
   document.getElementById("show-past").addEventListener("change", render);
+
+  initTheme();
+  renderStats();
+  renderNextUp();
   render();
 }
 
