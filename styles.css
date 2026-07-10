@@ -1,0 +1,262 @@
+/* Trent Bridge Fixtures — Nottinghamshire green & gold theme */
+
+:root {
+  --green:        #00623a;   /* Nottinghamshire green */
+  --green-dark:   #004427;
+  --green-deep:   #00301b;
+  --gold:         #c8a45c;   /* Notts gold */
+  --gold-bright:  #d9b871;
+
+  --bg:           #f4f1ea;
+  --surface:      #ffffff;
+  --text:         #1c241f;
+  --text-soft:    #55605a;
+  --line:         #e2ddd2;
+  --shadow:       0 1px 2px rgba(0, 48, 27, .06), 0 6px 20px rgba(0, 48, 27, .07);
+
+  --radius:       14px;
+  --wrap:         920px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:        #0e1512;
+    --surface:   #16211b;
+    --text:      #eaf0ec;
+    --text-soft: #9fb0a6;
+    --line:      #26332c;
+    --shadow:    0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
+    --green:     #0a7a49;
+    --green-dark:#063d26;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ── Header ─────────────────────────────────────────── */
+.site-header {
+  background:
+    radial-gradient(1200px 300px at 80% -40%, rgba(200, 164, 92, .28), transparent 60%),
+    linear-gradient(160deg, var(--green) 0%, var(--green-deep) 100%);
+  color: #fff;
+  padding: 46px 0 40px;
+  border-bottom: 4px solid var(--gold);
+}
+.eyebrow {
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+.site-header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.1rem);
+  line-height: 1.05;
+  letter-spacing: -.01em;
+}
+.site-header .accent { color: var(--gold-bright); }
+.tagline {
+  margin: 14px 0 0;
+  max-width: 46ch;
+  color: rgba(255, 255, 255, .9);
+  font-size: 1.02rem;
+}
+
+/* ── Controls / filters ────────────────────────────── */
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.controls__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filter-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-soft);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s, transform .05s;
+}
+.filter-btn:hover { border-color: var(--green); color: var(--text); }
+.filter-btn:active { transform: translateY(1px); }
+.filter-btn.is-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.past-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .88rem;
+  color: var(--text-soft);
+  cursor: pointer;
+  user-select: none;
+}
+.past-toggle input { accent-color: var(--green); width: 16px; height: 16px; }
+
+/* ── Fixtures list ─────────────────────────────────── */
+.fixtures-list { padding: 26px 0 10px; }
+
+.month-heading {
+  margin: 26px 0 12px;
+  font-size: 1.05rem;
+  letter-spacing: .02em;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.month-heading:first-child { margin-top: 4px; }
+
+.fixture {
+  display: grid;
+  grid-template-columns: 150px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.fixture.is-past { opacity: .55; }
+
+.fixture__date {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fixture__daterange { font-weight: 700; font-size: 1rem; }
+.fixture__time {
+  font-size: .82rem;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.fixture__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.badge {
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+  color: var(--green);
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) {
+  .badge { color: var(--gold-bright); background: rgba(200,164,92,.14); }
+}
+.badge--gender { background: color-mix(in srgb, var(--gold) 22%, transparent); color: #7a5c17; }
+@media (prefers-color-scheme: dark) {
+  .badge--gender { color: var(--gold-bright); background: rgba(200,164,92,.18); }
+}
+.badge--format { background: transparent; border: 1px solid var(--line); color: var(--text-soft); }
+
+.fixture__teams { margin: 0; font-size: 1.14rem; line-height: 1.25; }
+.fixture__note { margin: 4px 0 0; font-size: .84rem; color: var(--text-soft); }
+
+.fixture__action { text-align: right; }
+.ticket-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: .9rem;
+  padding: 10px 16px;
+  border-radius: 10px;
+  white-space: nowrap;
+  transition: background .15s, transform .05s;
+}
+.ticket-btn:hover { background: var(--green-dark); }
+.ticket-btn:active { transform: translateY(1px); }
+.ticket-btn span { transition: transform .15s; }
+.ticket-btn:hover span { transform: translateX(3px); }
+
+.empty {
+  text-align: center;
+  color: var(--text-soft);
+  padding: 40px 0;
+}
+
+/* ── Footer ────────────────────────────────────────── */
+.site-footer {
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  padding: 26px 0 40px;
+  font-size: .88rem;
+  color: var(--text-soft);
+}
+.site-footer p { margin: 0 0 10px; }
+.site-footer a { color: var(--green); font-weight: 600; }
+@media (prefers-color-scheme: dark) { .site-footer a { color: var(--gold-bright); } }
+.site-footer .links { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.fineprint { font-size: .8rem; opacity: .8; }
+
+/* ── Responsive ────────────────────────────────────── */
+@media (max-width: 620px) {
+  .fixture {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    border-left-width: 4px;
+  }
+  .fixture__date {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .fixture__action { text-align: left; }
+  .ticket-btn { width: 100%; justify-content: center; }
+  .controls__inner { justify-content: flex-start; }
+}

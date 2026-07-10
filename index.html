@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket at Trent Bridge — 2026 Fixtures &amp; Tickets</title>
+  <meta name="description" content="Every cricket match on at Trent Bridge, Nottingham for the rest of 2026 — Nottinghamshire, The Blaze, Trent Rockets and more, with links to buy tickets." />
+  <link rel="preconnect" href="https://tickets.trentbridge.co.uk" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏏</text></svg>" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow">Nottingham · NG2 6AG</p>
+      <h1>Cricket at <span class="accent">Trent Bridge</span></h1>
+      <p class="tagline">Every match on at the ground for the rest of 2026 — whatever the league or format — with links to buy tickets.</p>
+    </div>
+  </header>
+
+  <nav class="controls" aria-label="Filter fixtures">
+    <div class="wrap controls__inner">
+      <div class="filters" role="group" aria-label="Filter by competition">
+        <button class="filter-btn is-active" data-filter="all" aria-pressed="true">All cricket</button>
+        <button class="filter-btn" data-filter="hundred" aria-pressed="false">The Hundred</button>
+        <button class="filter-btn" data-filter="championship" aria-pressed="false">Championship</button>
+        <button class="filter-btn" data-filter="odc" aria-pressed="false">One-Day Cup</button>
+        <button class="filter-btn" data-filter="blast" aria-pressed="false">Blast</button>
+        <button class="filter-btn" data-filter="womens" aria-pressed="false">Women's</button>
+        <button class="filter-btn" data-filter="international" aria-pressed="false">Internationals</button>
+      </div>
+      <label class="past-toggle">
+        <input type="checkbox" id="show-past" />
+        <span>Show past matches</span>
+      </label>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div id="fixtures" class="fixtures-list"></div>
+    <p id="empty" class="empty" hidden>No matches in this category. Try “All cricket”, or tick “Show past matches”.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        Fixtures last checked <strong id="last-updated">—</strong>.
+        Compiled from public sources — dates, times and ticket links can change,
+        so always confirm on the official site before travelling or buying.
+      </p>
+      <p class="links">
+        <a href="https://www.trentbridge.co.uk/cricket/first-xi-fixtures.html" target="_blank" rel="noopener noreferrer">Official Trent Bridge fixtures</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://tickets.trentbridge.co.uk/" target="_blank" rel="noopener noreferrer">Trent Bridge tickets</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://www.thehundred.com/tickets" target="_blank" rel="noopener noreferrer">The Hundred tickets</a>
+      </p>
+      <p class="fineprint">An unofficial fan-made guide. Not affiliated with Nottinghamshire CCC, The Hundred or the ECB.</p>
+    </div>
+  </footer>
+
+  <script src="fixtures.js"></script>
+</body>
+</html>
